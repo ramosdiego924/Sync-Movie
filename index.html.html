@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync Movie - Assista Filmes com Seu Parceiro</title>
+    <style>
+        :root {
+            --color-primary: #FF006E;
+            --color-secondary: #8338EC;
+            --color-background: #0a0e27;
+            --color-surface: #1a1f3a;
+            --color-text: #f5f5f5;
+            --color-text-secondary: #b0b0b0;
+            --color-success: #00d9ff;
+            --color-border: #2a2f4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+        }
+
+        .main-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        /* WELCOME SCREEN */
+        .welcome-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .welcome-content {
+            max-width: 400px;
+        }
+
+        .welcome-content h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-content p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-border);
+        }
+
+        /* ROOM SCREEN */
+        .room-screen {
+            gap: 15px;
+        }
+
+        .room-info {
+            background: var(--color-surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .room-code {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--color-success);
+            font-family: monospace;
+            margin: 10px 0;
+            letter-spacing: 3px;
+        }
+
+        .code-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .copy-btn {
+            background: var(--color-primary);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.9;
+        }
+
+        .url-section {
+            background: var(--color-surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .url-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 12px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .url-input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .status-section {
+            background: var(--color-surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-success);
+        }
+
+        .status-value.inactive {
+            color: var(--color-text-secondary);
+        }
+
+        .chat-container {
+            flex: 1;
+            background: var(--color-surface);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-message {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .chat-message.sent {
+            background: var(--color-primary);
+            align-self: flex-end;
+            max-width: 70%;
+        }
+
+        .chat-message.received {
+            background: var(--color-border);
+            align-self: flex-start;
+            max-width: 70%;
+        }
+
+        .chat-message.system {
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 11px;
+            align-self: center;
+            font-style: italic;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 12px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text);
+            font-size: 12px;
+        }
+
+        .chat-input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .chat-send-btn {
+            padding: 10px 16px;
+            background: var(--color-primary);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chat-send-btn:hover {
+            opacity: 0.9;
+        }
+
+        .sync-notification {
+            background: var(--color-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .action-buttons .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .action-buttons .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .emoji {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .main-section {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .room-info, .url-section, .status-section {
+                padding: 15px;
+            }
+
+            .chat-message {
+                max-width: 85% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-section">
+            <div class="header">
+                <h1>❤️ Sync Movie</h1>
+                <p>Assista filmes sincronizados com seu parceiro</p>
+            </div>
+
+            <!-- Welcome Screen -->
+            <div class="screen welcome-screen active">
+                <div class="welcome-content">
+                    <h2>Bem-vindo! 🎬</h2>
+                    <p>Assista filmes online em sincronização com seu parceiro. Ambos controlam o vídeo, mas o app mantém vocês sincronizados!</p>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="goToCreateRoom()">
+                            <span class="emoji">✨</span>Criar Sala
+                        </button>
+                        <button class="btn btn-secondary" onclick="goToJoinRoom()">
+                            <span class="emoji">🔗</span>Entrar em Sala
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Room Screen -->
+            <div class="screen" id="createRoomScreen">
+                <div class="room-info">
+                    <div class="code-label">Seu Código de Acesso</div>
+                    <div class="room-code" id="displayCode">XXXX</div>
+                    <button class="copy-btn" onclick="copyCode()">Copiar Código</button>
+                </div>
+
+                <div class="url-section">
+                    <div class="url-label">Cole o Link do Filme</div>
+                    <input type="text" class="url-input" id="videoUrl" placeholder="Ex: https://www.youcinetv.vip/...">
+                    <button class="btn btn-primary" onclick="setVideoUrl()" style="width: 100%;">Confirmar Link</button>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-item">
+                        <div class="status-label">Status</div>
+                        <div class="status-value" id="statusText">Aguardando parceiro...</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Conectados</div>
+                        <div class="status-value" id="connectedCount">0/2</div>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-group">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Digite uma mensagem...">
+                        <button class="chat-send-btn" onclick="sendMessage()">Enviar</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="goWelcome()">Voltar</button>
+                </div>
+            </div>
+
+            <!-- Join Room Screen -->
+            <div class="screen" id="joinRoomScreen">
+                <div class="welcome-content" style="margin: auto;">
+                    <h2>Entrar em Sala 🔑</h2>
+                    <input type="text" class="url-input" id="accessCode" placeholder="Código de Acesso (ex: ABC123)" style="font-size: 16px; text-align: center; letter-spacing: 2px;">
+                    <button class="btn btn-primary" onclick="joinRoom()" style="width: 100%; margin-top: 15px;">Entrar</button>
+                    <button class="btn btn-secondary" onclick="goWelcome()" style="width: 100%; margin-top: 10px;">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 'welcome';
+        let roomCode = generateCode();
+        let videoUrl = '';
+        let isCreator = false;
+        let userRole = '';
+        let messages = [];
+
+        function generateCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function goToCreateRoom() {
+            currentScreen = 'createRoom';
+            isCreator = true;
+            userRole = 'creator';
+            roomCode = generateCode();
+            updateScreens();
+            document.getElementById('displayCode').textContent = roomCode;
+            addSystemMessage(`Sala criada! Código: ${roomCode}`);
+            updateConnectedCount();
+        }
+
+        function goToJoinRoom() {
+            currentScreen = 'joinRoom';
+            updateScreens();
+        }
+
+        function goWelcome() {
+            currentScreen = 'welcome';
+            videoUrl = '';
+            messages = [];
+            updateScreens();
+        }
+
+        function updateScreens() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            if (currentScreen === 'welcome') {
+                document.querySelector('.welcome-screen').classList.add('active');
+            } else if (currentScreen === 'createRoom') {
+                document.getElementById('createRoomScreen').classList.add('active');
+            } else if (currentScreen === 'joinRoom') {
+                document.getElementById('joinRoomScreen').classList.add('active');
+            }
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(roomCode);
+            alert('Código copiado! 📋');
+        }
+
+        function setVideoUrl() {
+            const url = document.getElementById('videoUrl').value.trim();
+            if (url) {
+                videoUrl = url;
+                addSystemMessage(`Link do filme adicionado! ✅`);
+                document.getElementById('videoUrl').value = '';
+            } else {
+                alert('Cole um link válido!');
+            }
+        }
+
+        function joinRoom() {
+            const code = document.getElementById('accessCode').value.trim().toUpperCase();
+            if (code === roomCode) {
+                currentScreen = 'createRoom';
+                userRole = 'guest';
+                updateScreens();
+                addSystemMessage(`${userRole === 'guest' ? 'Você entrou' : 'Parceiro entrou'} na sala! 👋`);
+                updateConnectedCount();
+            } else {
+                alert('Código inválido! ❌');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, 'sent');
+                input.value = '';
+                
+                // Simular resposta do parceiro (para demo)
+                setTimeout(() => {
+                    if (Math.random() > 0.5) {
+                        const responses = [
+                            'Concordo! 😊',
+                            'Verdade! 🎬',
+                            'Amei essa parte! ❤️',
+                            'Que cena boa!',
+                            'Haha muito bom! 😂'
+                        ];
+                        addMessage(responses[Math.floor(Math.random() * responses.length)], 'received');
+                    }
+                }, 1000);
+            }
+        }
+
+        function addMessage(text, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageEl = document.createElement('div');
+            messageEl.className = `chat-message ${type}`;
+            messageEl.textContent = text;
+            chatMessages.appendChild(messageEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addSystemMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageEl = document.createElement('div');
+            messageEl.className = 'chat-message system';
+            messageEl.textContent = text;
+            chatMessages.appendChild(messageEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function updateConnectedCount() {
+            const connected = userRole ? 2 : 1;
+            document.getElementById('connectedCount').textContent = `${connected}/2`;
+            if (connected === 2) {
+                document.getElementById('statusText').textContent = '✅ Conectados!';
+            }
+        }
+
+        // Allow Enter key to send message
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('chatInput') === document.activeElement) {
+                sendMessage();
+            }
+        });
+
+        // LocalStorage para sincronizar entre abas
+        const STORAGE_KEY = 'syncMovieRoom_';
+        
+        function saveRoomToStorage() {
+            const roomData = {
+                roomCode,
+                videoUrl,
+                userRole,
+                messages,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(STORAGE_KEY + roomCode, JSON.stringify(roomData));
+        }
+
+        function loadRoomFromStorage(code) {
+            const data = localStorage.getItem(STORAGE_KEY + code);
+            if (data) {
+                const roomData = JSON.parse(data);
+                roomCode = roomData.roomCode;
+                videoUrl = roomData.videoUrl;
+                userRole = roomData.userRole;
+                messages = roomData.messages || [];
+                return true;
+            }
+            return false;
+        }
+
+        function syncWithOtherTab() {
+            setInterval(() => {
+                const data = localStorage.getItem(STORAGE_KEY + roomCode);
+                if (data) {
+                    const roomData = JSON.parse(data);
+                    if (roomData.messages && roomData.messages.length > messages.length) {
+                        messages = roomData.messages;
+                        renderMessages();
+                    }
+                }
+            }, 500);
+        }
+
+        function renderMessages() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            messages.forEach(msg => {
+                addMessage(msg.text, msg.type);
+            });
+        }
+
+        // Overridden sendMessage to save to storage
+        const originalSendMessage = sendMessage;
+        window.sendMessage = function() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, 'sent');
+                messages.push({ text: message, type: 'sent' });
+                saveRoomToStorage();
+                input.value = '';
+                
+                setTimeout(() => {
+                    if (Math.random() > 0.5) {
+                        const responses = [
+                            'Concordo! 😊',
+                            'Verdade! 🎬',
+                            'Amei essa parte! ❤️',
+                            'Que cena boa!',
+                            'Haha muito bom! 😂'
+                        ];
+                        const response = responses[Math.floor(Math.random() * responses.length)];
+                        addMessage(response, 'received');
+                        messages.push({ text: response, type: 'received' });
+                        saveRoomToStorage();
+                    }
+                }, 1000);
+            }
+        };
+
+        // Overridden goToCreateRoom to save to storage
+        const originalGoToCreateRoom = goToCreateRoom;
+        window.goToCreateRoom = function() {
+            currentScreen = 'createRoom';
+            isCreator = true;
+            userRole = 'creator';
+            roomCode = generateCode();
+            updateScreens();
+            document.getElementById('displayCode').textContent = roomCode;
+            addSystemMessage(`Sala criada! Código: ${roomCode}`);
+            updateConnectedCount();
+            saveRoomToStorage();
+            syncWithOtherTab();
+        };
+
+        // Overridden joinRoom to load from storage
+        const originalJoinRoom = joinRoom;
+        window.joinRoom = function() {
+            const code = document.getElementById('accessCode').value.trim().toUpperCase();
+            if (loadRoomFromStorage(code)) {
+                currentScreen = 'createRoom';
+                updateScreens();
+                renderMessages();
+                document.getElementById('displayCode').textContent = code;
+                addSystemMessage(`Você entrou na sala! 👋`);
+                updateConnectedCount();
+                syncWithOtherTab();
+            } else {
+                alert('Sala não encontrada! ❌ Verifique o código.');
+            }
+        };
+
+        updateScreens();
+    </script>
+</body>
+</html>
